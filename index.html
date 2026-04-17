@@ -98,19 +98,6 @@
       margin-top:10px;
     }
 
-    .badge{
-      padding:5px 10px;
-      border-radius:999px;
-      font-weight:600;
-      font-size:0.88rem;
-      display:inline-block;
-      white-space:nowrap;
-    }
-
-    .green{background:#d1fae5;color:#065f46;}
-    .amber{background:#fef3c7;color:#92400e;}
-    .red{background:#fee2e2;color:#7f1d1d;}
-
     .quick-buttons{
       display:flex;
       flex-wrap:wrap;
@@ -179,12 +166,6 @@
     .action-btn:hover{
       background:var(--soft);
     }
-
-    .small{
-      font-size:0.82rem;
-      color:var(--muted);
-      line-height:1.45;
-    }
   </style>
 </head>
 <body>
@@ -192,7 +173,6 @@
     <div class="section card">
       <div class="section-title">
         <h2>Ritmo equivalente en llano</h2>
-        <span id="calcBadge" class="badge green">Listo</span>
       </div>
 
       <div class="row">
@@ -208,6 +188,7 @@
             <button type="button" class="quick-btn" data-grade="5">+5%</button>
             <button type="button" class="quick-btn" data-grade="10">+10%</button>
             <button type="button" class="quick-btn" data-grade="15">+15%</button>
+            <button type="button" class="quick-btn" data-grade="20">+20%</button>
           </div>
         </div>
 
@@ -229,11 +210,6 @@
         <span id="adjustmentFactor">—</span>
       </div>
 
-      <div class="kpi">
-        <span>Lectura del contexto</span>
-        <span id="contextText">—</span>
-      </div>
-
       <div class="risk">
         <strong>Interpretación:</strong> <span id="interpretation">Introduce pendiente y ritmo real para estimar la equivalencia en llano.</span>
       </div>
@@ -244,7 +220,6 @@
 
       <div class="helper">
         Esta herramienta ofrece una <strong>estimación práctica</strong> del ritmo equivalente en llano a partir de la pendiente y el ritmo real.
-        Está pensada como una aproximación útil para interpretar el esfuerzo, no como una réplica exacta del algoritmo propietario de ninguna plataforma.
       </div>
 
       <div class="helper">
@@ -290,32 +265,6 @@
       return String(minutes).padStart(2,'0') + ":" + String(seconds).padStart(2,'0') + " /km";
     }
 
-    function getContextLabel(grade){
-      if (grade <= -15) return "Bajada muy pronunciada";
-      if (grade < -7) return "Bajada clara";
-      if (grade < -2) return "Bajada moderada";
-      if (grade <= 2) return "Llano o casi llano";
-      if (grade < 7) return "Subida moderada";
-      if (grade < 12) return "Subida fuerte";
-      return "Subida muy exigente";
-    }
-
-    function getBadgeStyle(grade){
-      if (grade <= -12 || grade >= 12){
-        return { text: "Pendiente alta", color: "red" };
-      }
-      if (grade <= -5 || grade >= 5){
-        return { text: "Pendiente moderada", color: "amber" };
-      }
-      return { text: "Pendiente suave", color: "green" };
-    }
-
-    /*
-      Modelo simple:
-      - En subida, el coste relativo crece de forma no lineal.
-      - En bajada, la ayuda aumenta hasta una zona óptima y luego se atenúa.
-      - Es una curva heurística inspirada en la lógica pública de GAP.
-    */
     function gradeAdjustmentFactor(gradePercent){
       const g = gradePercent;
 
@@ -334,9 +283,7 @@
       const paceInput = document.getElementById('pace');
       const flatPaceEl = document.getElementById('flatPace');
       const adjustmentFactorEl = document.getElementById('adjustmentFactor');
-      const contextTextEl = document.getElementById('contextText');
       const interpretationEl = document.getElementById('interpretation');
-      const badgeEl = document.getElementById('calcBadge');
 
       const gradeRaw = gradeInput.value.trim();
       const paceRaw = paceInput.value.trim();
@@ -347,21 +294,15 @@
       if (grade == null || !isFinite(grade) || actualPace == null){
         flatPaceEl.textContent = "—";
         adjustmentFactorEl.textContent = "—";
-        contextTextEl.textContent = "—";
         interpretationEl.textContent = "Introduce pendiente y ritmo real para estimar la equivalencia en llano.";
-        badgeEl.textContent = "Listo";
-        badgeEl.className = "badge green";
         return;
       }
 
       const factor = gradeAdjustmentFactor(grade);
       const equivalentFlatPace = actualPace / factor;
-      const context = getContextLabel(grade);
-      const badge = getBadgeStyle(grade);
 
       flatPaceEl.textContent = formatPace(equivalentFlatPace);
       adjustmentFactorEl.textContent = factor.toFixed(3) + "x";
-      contextTextEl.textContent = context;
 
       if (grade > 0){
         interpretationEl.textContent =
@@ -373,9 +314,6 @@
         interpretationEl.textContent =
           "En llano el ritmo equivalente coincide con el ritmo real.";
       }
-
-      badgeEl.textContent = badge.text;
-      badgeEl.className = "badge " + badge.color;
     }
 
     document.addEventListener('input', updateCalculator);
