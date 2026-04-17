@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Calculadora de distancia, tiempo y ritmo</title>
+  <title>Ritmo equivalente en llano</title>
   <style>
     :root{
       --bg:#f5f7fa;
@@ -27,7 +27,7 @@
     }
 
     .wrap{
-      max-width:900px;
+      max-width:920px;
       margin:20px auto;
       padding:10px;
     }
@@ -46,7 +46,7 @@
 
     .row{
       display:grid;
-      grid-template-columns:1fr 1fr 1fr;
+      grid-template-columns:1fr 1fr;
       gap:10px;
     }
 
@@ -133,13 +133,6 @@
       background:#eef2f7;
     }
 
-    .calc-result{
-      margin-top:14px;
-      font-size:0.95rem;
-      color:var(--muted);
-      line-height:1.55;
-    }
-
     .kpi{
       display:flex;
       justify-content:space-between;
@@ -151,6 +144,19 @@
     .kpi span:last-child{
       font-weight:600;
       text-align:right;
+    }
+
+    .divider{
+      height:1px;
+      background:var(--border);
+      margin:12px 0;
+    }
+
+    .risk{
+      margin-top:14px;
+      font-size:0.92rem;
+      color:var(--muted);
+      line-height:1.55;
     }
 
     .actions{
@@ -173,97 +179,87 @@
     .action-btn:hover{
       background:var(--soft);
     }
+
+    .small{
+      font-size:0.82rem;
+      color:var(--muted);
+      line-height:1.45;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="section card">
       <div class="section-title">
-        <h2>Calculadora de distancia, tiempo y ritmo</h2>
-        <span id="calcBadge" class="badge green">Lista</span>
+        <h2>Ritmo equivalente en llano</h2>
+        <span id="calcBadge" class="badge green">Listo</span>
       </div>
 
       <div class="row">
         <div>
-          <label>Distancia (km)</label>
-          <input type="number" id="distance" min="0" step="0.01" placeholder="Ej. 100">
+          <label>Pendiente (%)</label>
+          <input type="number" id="grade" step="0.1" placeholder="Ej. 10">
 
           <div class="quick-buttons">
-            <button type="button" class="quick-btn" data-distance="5">5 km</button>
-            <button type="button" class="quick-btn" data-distance="10">10 km</button>
-            <button type="button" class="quick-btn" data-distance="21.097">Media maratón</button>
-            <button type="button" class="quick-btn" data-distance="42.195">Maratón</button>
+            <button type="button" class="quick-btn" data-grade="-20">-20%</button>
+            <button type="button" class="quick-btn" data-grade="-10">-10%</button>
+            <button type="button" class="quick-btn" data-grade="-5">-5%</button>
+            <button type="button" class="quick-btn" data-grade="0">Llano</button>
+            <button type="button" class="quick-btn" data-grade="5">+5%</button>
+            <button type="button" class="quick-btn" data-grade="10">+10%</button>
+            <button type="button" class="quick-btn" data-grade="15">+15%</button>
           </div>
         </div>
 
         <div>
-          <label>Tiempo (hh:mm:ss)</label>
-          <input type="text" id="time" placeholder="Ej. 10:00:00">
+          <label>Ritmo real (mm:ss /km)</label>
+          <input type="text" id="pace" placeholder="Ej. 06:00">
         </div>
+      </div>
 
-        <div>
-          <label>Ritmo (mm:ss /km)</label>
-          <input type="text" id="pace" placeholder="Ej. 05:00">
-        </div>
+      <div class="divider"></div>
+
+      <div class="kpi">
+        <span>Ritmo equivalente en llano</span>
+        <span id="flatPace">—</span>
+      </div>
+
+      <div class="kpi">
+        <span>Factor de ajuste</span>
+        <span id="adjustmentFactor">—</span>
+      </div>
+
+      <div class="kpi">
+        <span>Lectura del contexto</span>
+        <span id="contextText">—</span>
+      </div>
+
+      <div class="risk">
+        <strong>Interpretación:</strong> <span id="interpretation">Introduce pendiente y ritmo real para estimar la equivalencia en llano.</span>
       </div>
 
       <div class="actions">
         <button type="button" class="action-btn" id="clearBtn">Limpiar</button>
       </div>
 
-      <div class="kpi">
-        <span>Resultado</span>
-        <span id="resultText">Introduce dos variables para calcular la tercera.</span>
+      <div class="helper">
+        Esta herramienta ofrece una <strong>estimación práctica</strong> del ritmo equivalente en llano a partir de la pendiente y el ritmo real.
+        Está pensada como una aproximación útil para interpretar el esfuerzo, no como una réplica exacta del algoritmo propietario de ninguna plataforma.
       </div>
 
       <div class="helper">
-        Introduce <strong>dos</strong> de las tres variables y la calculadora obtendrá automáticamente la tercera.
-        El tiempo se expresa en formato <strong>hh:mm:ss</strong> y el ritmo en <strong>mm:ss por kilómetro</strong>.
+        <strong>Importante:</strong> no tiene en cuenta tecnicidad del terreno, barro, altitud, fatiga acumulada, uso de bastones ni diferencias individuales en subida o bajada.
       </div>
     </div>
   </div>
 
   <script>
-    function parseTimeToHours(str){
-      if (!str || !str.trim()) return null;
-
-      const parts = str.trim().split(':').map(Number);
-      if (parts.some(isNaN)) return null;
-
-      if (parts.length === 3){
-        const [h, m, s] = parts;
-        return h + (m / 60) + (s / 3600);
-      }
-
-      if (parts.length === 2){
-        const [h, m] = parts;
-        return h + (m / 60);
-      }
-
-      if (parts.length === 1){
-        return parts[0] > 0 ? parts[0] : null;
-      }
-
-      return null;
-    }
-
-    function formatHoursToHMS(hours){
-      if (hours == null || !isFinite(hours) || hours <= 0) return "";
-
-      const totalSeconds = Math.round(hours * 3600);
-      const h = Math.floor(totalSeconds / 3600);
-      const m = Math.floor((totalSeconds % 3600) / 60);
-      const s = totalSeconds % 60;
-
-      return String(h).padStart(2,'0') + ":" +
-             String(m).padStart(2,'0') + ":" +
-             String(s).padStart(2,'0');
-    }
-
     function parsePaceToMinPerKm(str){
       if (!str || !str.trim()) return null;
 
-      const parts = str.trim().split(':').map(Number);
+      const clean = str.trim();
+      const parts = clean.split(':').map(Number);
+
       if (parts.some(isNaN)) return null;
 
       if (parts.length === 3){
@@ -273,6 +269,7 @@
 
       if (parts.length === 2){
         const [m, s] = parts;
+        if (m < 0 || s < 0 || s >= 60) return null;
         return m + (s / 60);
       }
 
@@ -284,89 +281,114 @@
     }
 
     function formatPace(minPerKm){
-      if (minPerKm == null || !isFinite(minPerKm) || minPerKm <= 0) return "";
+      if (minPerKm == null || !isFinite(minPerKm) || minPerKm <= 0) return "—";
 
       const totalSeconds = Math.round(minPerKm * 60);
       const minutes = Math.floor(totalSeconds / 60);
       const seconds = totalSeconds % 60;
 
-      return String(minutes).padStart(2,'0') + ":" + String(seconds).padStart(2,'0');
+      return String(minutes).padStart(2,'0') + ":" + String(seconds).padStart(2,'0') + " /km";
+    }
+
+    function getContextLabel(grade){
+      if (grade <= -15) return "Bajada muy pronunciada";
+      if (grade < -7) return "Bajada clara";
+      if (grade < -2) return "Bajada moderada";
+      if (grade <= 2) return "Llano o casi llano";
+      if (grade < 7) return "Subida moderada";
+      if (grade < 12) return "Subida fuerte";
+      return "Subida muy exigente";
+    }
+
+    function getBadgeStyle(grade){
+      if (grade <= -12 || grade >= 12){
+        return { text: "Pendiente alta", color: "red" };
+      }
+      if (grade <= -5 || grade >= 5){
+        return { text: "Pendiente moderada", color: "amber" };
+      }
+      return { text: "Pendiente suave", color: "green" };
+    }
+
+    /*
+      Modelo simple:
+      - En subida, el coste relativo crece de forma no lineal.
+      - En bajada, la ayuda aumenta hasta una zona óptima y luego se atenúa.
+      - Es una curva heurística inspirada en la lógica pública de GAP.
+    */
+    function gradeAdjustmentFactor(gradePercent){
+      const g = gradePercent;
+
+      if (g >= 0){
+        const factor = 1 + (0.025 * g) + (0.0010 * g * g);
+        return Math.min(factor, 2.20);
+      } else {
+        const x = Math.abs(g);
+        const factor = 1 - (0.018 * x) + (0.00045 * x * x);
+        return Math.max(0.78, Math.min(factor, 1.15));
+      }
     }
 
     function updateCalculator(){
-      const distanceInput = document.getElementById('distance');
-      const timeInput = document.getElementById('time');
+      const gradeInput = document.getElementById('grade');
       const paceInput = document.getElementById('pace');
-      const badge = document.getElementById('calcBadge');
-      const resultText = document.getElementById('resultText');
+      const flatPaceEl = document.getElementById('flatPace');
+      const adjustmentFactorEl = document.getElementById('adjustmentFactor');
+      const contextTextEl = document.getElementById('contextText');
+      const interpretationEl = document.getElementById('interpretation');
+      const badgeEl = document.getElementById('calcBadge');
 
-      const distanceRaw = distanceInput.value.trim();
-      const timeRaw = timeInput.value.trim();
+      const gradeRaw = gradeInput.value.trim();
       const paceRaw = paceInput.value.trim();
 
-      const distance = distanceRaw ? parseFloat(distanceRaw) : null;
-      const timeH = timeRaw ? parseTimeToHours(timeRaw) : null;
-      const paceMin = paceRaw ? parsePaceToMinPerKm(paceRaw) : null;
+      const grade = gradeRaw === "" ? null : parseFloat(gradeRaw);
+      const actualPace = parsePaceToMinPerKm(paceRaw);
 
-      const hasDistance = distance != null && isFinite(distance) && distance > 0;
-      const hasTime = timeH != null && isFinite(timeH) && timeH > 0;
-      const hasPace = paceMin != null && isFinite(paceMin) && paceMin > 0;
-
-      const filled = [hasDistance, hasTime, hasPace].filter(Boolean).length;
-
-      badge.textContent = "Lista";
-      badge.className = "badge green";
-
-      if (filled < 2){
-        resultText.textContent = "Introduce dos variables para calcular la tercera.";
+      if (grade == null || !isFinite(grade) || actualPace == null){
+        flatPaceEl.textContent = "—";
+        adjustmentFactorEl.textContent = "—";
+        contextTextEl.textContent = "—";
+        interpretationEl.textContent = "Introduce pendiente y ritmo real para estimar la equivalencia en llano.";
+        badgeEl.textContent = "Listo";
+        badgeEl.className = "badge green";
         return;
       }
 
-      if (filled > 2){
-        badge.textContent = "Revisar";
-        badge.className = "badge amber";
-        resultText.textContent = "Hay tres variables introducidas. Deja solo dos valores para calcular automáticamente la tercera.";
-        return;
+      const factor = gradeAdjustmentFactor(grade);
+      const equivalentFlatPace = actualPace / factor;
+      const context = getContextLabel(grade);
+      const badge = getBadgeStyle(grade);
+
+      flatPaceEl.textContent = formatPace(equivalentFlatPace);
+      adjustmentFactorEl.textContent = factor.toFixed(3) + "x";
+      contextTextEl.textContent = context;
+
+      if (grade > 0){
+        interpretationEl.textContent =
+          "A esta pendiente el coste estimado del esfuerzo es mayor que en llano, por lo que el ritmo equivalente en llano resulta más rápido que el ritmo real.";
+      } else if (grade < 0){
+        interpretationEl.textContent =
+          "En bajada el modelo asume una ayuda mecánica parcial. El ritmo equivalente en llano resulta más lento que el ritmo real, aunque el beneficio de la bajada no aumenta indefinidamente.";
+      } else {
+        interpretationEl.textContent =
+          "En llano el ritmo equivalente coincide con el ritmo real.";
       }
 
-      if (!hasDistance && hasTime && hasPace){
-        const calcDistance = (timeH * 60) / paceMin;
-        distanceInput.value = calcDistance.toFixed(2);
-        resultText.textContent = "Distancia calculada automáticamente.";
-        return;
-      }
-
-      if (hasDistance && !hasTime && hasPace){
-        const calcTimeH = (distance * paceMin) / 60;
-        timeInput.value = formatHoursToHMS(calcTimeH);
-        resultText.textContent = "Tiempo calculado automáticamente.";
-        return;
-      }
-
-      if (hasDistance && hasTime && !hasPace){
-        const calcPace = (timeH * 60) / distance;
-        paceInput.value = formatPace(calcPace);
-        resultText.textContent = "Ritmo calculado automáticamente.";
-        return;
-      }
-
-      badge.textContent = "Error";
-      badge.className = "badge red";
-      resultText.textContent = "Alguno de los valores introducidos no tiene un formato válido.";
+      badgeEl.textContent = badge.text;
+      badgeEl.className = "badge " + badge.color;
     }
 
     document.addEventListener('input', updateCalculator);
 
     document.querySelectorAll('.quick-btn').forEach(btn => {
       btn.addEventListener('click', function(){
-        document.getElementById('distance').value = this.dataset.distance;
+        document.getElementById('grade').value = this.dataset.grade;
         updateCalculator();
       });
     });
 
     document.getElementById('clearBtn').addEventListener('click', function(){
-      document.getElementById('distance').value = "";
-      document.getElementById('time').value = "";
+      document.getElementById('grade').value = "";
       document.getElementById('pace').value = "";
       updateCalculator();
     });
