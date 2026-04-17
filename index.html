@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de distancia, tiempo y ritmo</title>
+  <style>
+    :root{
+      --bg:#f5f7fa;
+      --card:#ffffff;
+      --text:#1f2933;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --green:#1f8a70;
+      --amber:#d4a106;
+      --red:#b3261e;
+      --soft:#f9fafb;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      background:var(--bg);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      color:var(--text);
+    }
+
+    .wrap{
+      max-width:900px;
+      margin:20px auto;
+      padding:10px;
+    }
+
+    .section{
+      margin-bottom:16px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:18px;
+      box-shadow:0 4px 14px rgba(15,23,42,0.04);
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:10px;
+    }
+
+    @media (max-width: 720px){
+      .row{grid-template-columns:1fr;}
+    }
+
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+
+    .section-title h2{
+      margin:0;
+      font-size:1rem;
+    }
+
+    label{
+      font-size:0.86rem;
+      color:var(--muted);
+      display:block;
+      margin-bottom:4px;
+    }
+
+    input{
+      width:100%;
+      padding:9px 10px;
+      margin-top:4px;
+      margin-bottom:8px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      font-size:0.95rem;
+    }
+
+    .helper{
+      font-size:0.84rem;
+      line-height:1.5;
+      color:var(--muted);
+      background:var(--soft);
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px 12px;
+      margin-top:10px;
+    }
+
+    .badge{
+      padding:5px 10px;
+      border-radius:999px;
+      font-weight:600;
+      font-size:0.88rem;
+      display:inline-block;
+      white-space:nowrap;
+    }
+
+    .green{background:#d1fae5;color:#065f46;}
+    .amber{background:#fef3c7;color:#92400e;}
+    .red{background:#fee2e2;color:#7f1d1d;}
+
+    .quick-buttons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:4px;
+    }
+
+    .quick-btn{
+      border:1px solid var(--border);
+      background:var(--soft);
+      color:var(--text);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:0.88rem;
+      cursor:pointer;
+      transition:all .15s ease;
+    }
+
+    .quick-btn:hover{
+      background:#eef2f7;
+    }
+
+    .calc-result{
+      margin-top:14px;
+      font-size:0.95rem;
+      color:var(--muted);
+      line-height:1.55;
+    }
+
+    .kpi{
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      margin:10px 0;
+      font-size:0.98rem;
+    }
+
+    .kpi span:last-child{
+      font-weight:600;
+      text-align:right;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .action-btn{
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      border-radius:10px;
+      padding:10px 14px;
+      font-size:0.9rem;
+      cursor:pointer;
+    }
+
+    .action-btn:hover{
+      background:var(--soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="section card">
+      <div class="section-title">
+        <h2>Calculadora de distancia, tiempo y ritmo</h2>
+        <span id="calcBadge" class="badge green">Lista</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Distancia (km)</label>
+          <input type="number" id="distance" min="0" step="0.01" placeholder="Ej. 100">
+
+          <div class="quick-buttons">
+            <button type="button" class="quick-btn" data-distance="5">5 km</button>
+            <button type="button" class="quick-btn" data-distance="10">10 km</button>
+            <button type="button" class="quick-btn" data-distance="21.097">Media maratón</button>
+            <button type="button" class="quick-btn" data-distance="42.195">Maratón</button>
+          </div>
+        </div>
+
+        <div>
+          <label>Tiempo (hh:mm:ss)</label>
+          <input type="text" id="time" placeholder="Ej. 10:00:00">
+        </div>
+
+        <div>
+          <label>Ritmo (mm:ss /km)</label>
+          <input type="text" id="pace" placeholder="Ej. 05:00">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="action-btn" id="clearBtn">Limpiar</button>
+      </div>
+
+      <div class="kpi">
+        <span>Resultado</span>
+        <span id="resultText">Introduce dos variables para calcular la tercera.</span>
+      </div>
+
+      <div class="helper">
+        Introduce <strong>dos</strong> de las tres variables y la calculadora obtendrá automáticamente la tercera.
+        El tiempo se expresa en formato <strong>hh:mm:ss</strong> y el ritmo en <strong>mm:ss por kilómetro</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function parseTimeToHours(str){
+      if (!str || !str.trim()) return null;
+
+      const parts = str.trim().split(':').map(Number);
+      if (parts.some(isNaN)) return null;
+
+      if (parts.length === 3){
+        const [h, m, s] = parts;
+        return h + (m / 60) + (s / 3600);
+      }
+
+      if (parts.length === 2){
+        const [h, m] = parts;
+        return h + (m / 60);
+      }
+
+      if (parts.length === 1){
+        return parts[0] > 0 ? parts[0] : null;
+      }
+
+      return null;
+    }
+
+    function formatHoursToHMS(hours){
+      if (hours == null || !isFinite(hours) || hours <= 0) return "";
+
+      const totalSeconds = Math.round(hours * 3600);
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+
+      return String(h).padStart(2,'0') + ":" +
+             String(m).padStart(2,'0') + ":" +
+             String(s).padStart(2,'0');
+    }
+
+    function parsePaceToMinPerKm(str){
+      if (!str || !str.trim()) return null;
+
+      const parts = str.trim().split(':').map(Number);
+      if (parts.some(isNaN)) return null;
+
+      if (parts.length === 3){
+        const [h, m, s] = parts;
+        return (h * 60) + m + (s / 60);
+      }
+
+      if (parts.length === 2){
+        const [m, s] = parts;
+        return m + (s / 60);
+      }
+
+      if (parts.length === 1){
+        return parts[0] > 0 ? parts[0] : null;
+      }
+
+      return null;
+    }
+
+    function formatPace(minPerKm){
+      if (minPerKm == null || !isFinite(minPerKm) || minPerKm <= 0) return "";
+
+      const totalSeconds = Math.round(minPerKm * 60);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+
+      return String(minutes).padStart(2,'0') + ":" + String(seconds).padStart(2,'0');
+    }
+
+    function updateCalculator(){
+      const distanceInput = document.getElementById('distance');
+      const timeInput = document.getElementById('time');
+      const paceInput = document.getElementById('pace');
+      const badge = document.getElementById('calcBadge');
+      const resultText = document.getElementById('resultText');
+
+      const distanceRaw = distanceInput.value.trim();
+      const timeRaw = timeInput.value.trim();
+      const paceRaw = paceInput.value.trim();
+
+      const distance = distanceRaw ? parseFloat(distanceRaw) : null;
+      const timeH = timeRaw ? parseTimeToHours(timeRaw) : null;
+      const paceMin = paceRaw ? parsePaceToMinPerKm(paceRaw) : null;
+
+      const hasDistance = distance != null && isFinite(distance) && distance > 0;
+      const hasTime = timeH != null && isFinite(timeH) && timeH > 0;
+      const hasPace = paceMin != null && isFinite(paceMin) && paceMin > 0;
+
+      const filled = [hasDistance, hasTime, hasPace].filter(Boolean).length;
+
+      badge.textContent = "Lista";
+      badge.className = "badge green";
+
+      if (filled < 2){
+        resultText.textContent = "Introduce dos variables para calcular la tercera.";
+        return;
+      }
+
+      if (filled > 2){
+        badge.textContent = "Revisar";
+        badge.className = "badge amber";
+        resultText.textContent = "Hay tres variables introducidas. Deja solo dos valores para calcular automáticamente la tercera.";
+        return;
+      }
+
+      if (!hasDistance && hasTime && hasPace){
+        const calcDistance = (timeH * 60) / paceMin;
+        distanceInput.value = calcDistance.toFixed(2);
+        resultText.textContent = "Distancia calculada automáticamente.";
+        return;
+      }
+
+      if (hasDistance && !hasTime && hasPace){
+        const calcTimeH = (distance * paceMin) / 60;
+        timeInput.value = formatHoursToHMS(calcTimeH);
+        resultText.textContent = "Tiempo calculado automáticamente.";
+        return;
+      }
+
+      if (hasDistance && hasTime && !hasPace){
+        const calcPace = (timeH * 60) / distance;
+        paceInput.value = formatPace(calcPace);
+        resultText.textContent = "Ritmo calculado automáticamente.";
+        return;
+      }
+
+      badge.textContent = "Error";
+      badge.className = "badge red";
+      resultText.textContent = "Alguno de los valores introducidos no tiene un formato válido.";
+    }
+
+    document.addEventListener('input', updateCalculator);
+
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', function(){
+        document.getElementById('distance').value = this.dataset.distance;
+        updateCalculator();
+      });
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', function(){
+      document.getElementById('distance').value = "";
+      document.getElementById('time').value = "";
+      document.getElementById('pace').value = "";
+      updateCalculator();
+    });
+
+    updateCalculator();
+  </script>
+</body>
+</html>
